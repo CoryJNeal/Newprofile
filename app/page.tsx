@@ -15,15 +15,15 @@ export default function LoginPage() {
             <p className="text-[10px] font-semibold tracking-[0.18em] text-primary uppercase">
               PPE Program
             </p>
-            <p className="text-sm text-muted-foreground">Northline Energy</p>
+            <p className="text-sm text-muted-foreground">Employee program home</p>
           </div>
         </div>
         <div className="rounded-xl border bg-background p-6">
-          <h1 className="text-xl font-medium">Employee sign-in</h1>
+          <h1 className="text-xl font-medium">Account sign-in</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sign in with your user name and employee ID # to open your PPE
-            program — eyewear, footwear, apparel, and uniforms assigned to your
-            role and site.
+            Sign in with your 6-digit account # to open the employee program
+            profile — standing eligibility, scanning, and recommended options
+            for that account setup.
           </p>
           <div className="mt-6">
             <LoginForm />

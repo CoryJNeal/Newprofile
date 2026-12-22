@@ -7,6 +7,7 @@ import {
   filterByList,
   isDepartment,
   isShopCategory,
+  isSubsidyCategory,
   listLabel,
   productsInDepartment,
   subsidyProducts,
@@ -40,13 +41,12 @@ export default async function ShopScopePage({
 }) {
   const { scope, category } = await params
   const { list: rawList } = await searchParams
-  if (!isShopCategory(category)) notFound()
   const list = typeof rawList === "string" ? rawList : undefined
-  const info = eligibility[category]
-  const name = categoryLabel[category]
 
   if (scope === "subsidy") {
-    if (list) notFound()
+    if (!isSubsidyCategory(category) || list) notFound()
+    const info = eligibility[category]
+    const name = categoryLabel[category]
     const amount = info.kind === "subsidy" ? money(info.subsidyAmount) : null
     return (
       <ShopListing
@@ -62,13 +62,17 @@ export default async function ShopScopePage({
         badge={info.subsidyLabel}
         category={category}
         products={subsidyProducts(category)}
-        showDepartment
+        showDepartment={category !== "wellness"}
         showAllotment={info.kind === "allotment"}
+        subsidyScope
       />
     )
   }
 
+  if (!isShopCategory(category)) notFound()
   if (!isDepartment(scope)) notFound()
+  const info = eligibility[category]
+  const name = categoryLabel[category]
   const label = list ? listLabel(category, list) : null
   if (list && !label) notFound()
   const matched = filterByList(

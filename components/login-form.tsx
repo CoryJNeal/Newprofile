@@ -1,55 +1,56 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import * as React from "react"
 import { useSession } from "@/components/session-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { DEMO_ID, DEMO_USER, employee, isDemoEmployee } from "@/lib/mock-data"
+import { enabledBenefitLabels, findAccount, isAccountNumber } from "@/lib/accounts"
 
 export function LoginForm() {
   const router = useRouter()
-  const { session, signIn } = useSession()
-  const [user, setUser] = React.useState("")
-  const [id, setId] = React.useState("")
-  const [userError, setUserError] = React.useState("")
-  const [idError, setIdError] = React.useState("")
+  const { session, account, accounts, signIn } = useSession()
+  const [accountNumber, setAccountNumber] = React.useState("")
+  const [accountError, setAccountError] = React.useState("")
   const [formError, setFormError] = React.useState("")
 
   React.useEffect(() => {
-    if (session) {
+    if (session && account) {
       router.replace("/home")
     }
-  }, [session, router])
+  }, [session, account, router])
 
-  function fillDemo() {
-    setUser(DEMO_USER)
-    setId(DEMO_ID)
-    setUserError("")
-    setIdError("")
+  function fillDemo(nextAccount: string) {
+    setAccountNumber(nextAccount)
+    setAccountError("")
     setFormError("")
   }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const nextUserError = user.trim() ? "" : "Enter your user name."
-    const nextIdError = id.trim() ? "" : "Enter your employee ID #."
-    setUserError(nextUserError)
-    setIdError(nextIdError)
+    const trimmed = accountNumber.trim()
+    const nextAccountError = trimmed
+      ? isAccountNumber(trimmed)
+        ? ""
+        : "Enter a 6-digit account #."
+      : "Enter your account #."
+    setAccountError(nextAccountError)
     setFormError("")
-    if (nextUserError || nextIdError) return
+    if (nextAccountError) return
 
-    if (!isDemoEmployee(user, id)) {
-      setFormError("Employee not found. Check the user name and ID #.")
+    const account = findAccount(accounts, trimmed)
+    if (!account) {
+      setFormError("Account not found. Check the 6-digit account #.")
       return
     }
 
-    signIn({ name: employee.name, id: employee.id })
+    signIn({ accountNumber: account.accountNumber })
     router.push("/home")
   }
 
-  if (session) {
+  if (session && account) {
     return (
       <div className="text-sm text-muted-foreground">Opening program…</div>
     )
@@ -58,41 +59,25 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="user">User</Label>
+        <Label htmlFor="account-number">Account #</Label>
         <Input
-          id="user"
-          name="user"
-          autoComplete="username"
-          value={user}
-          onChange={(e) => {
-            setUser(e.target.value)
-            setUserError("")
-            setFormError("")
-          }}
-          aria-invalid={Boolean(userError)}
-          placeholder="First and last name"
-        />
-        {userError ? (
-          <p className="text-xs text-destructive">{userError}</p>
-        ) : null}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="employee-id">ID #</Label>
-        <Input
-          id="employee-id"
-          name="employee-id"
+          id="account-number"
+          name="account-number"
           inputMode="numeric"
           autoComplete="off"
-          value={id}
+          maxLength={6}
+          value={accountNumber}
           onChange={(e) => {
-            setId(e.target.value)
-            setIdError("")
+            setAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 6))
+            setAccountError("")
             setFormError("")
           }}
-          aria-invalid={Boolean(idError)}
-          placeholder="Employee ID"
+          aria-invalid={Boolean(accountError)}
+          placeholder="6-digit account #"
         />
-        {idError ? <p className="text-xs text-destructive">{idError}</p> : null}
+        {accountError ? (
+          <p className="text-xs text-destructive">{accountError}</p>
+        ) : null}
       </div>
       {formError ? (
         <p className="text-sm text-destructive">{formError}</p>
@@ -101,22 +86,45 @@ export function LoginForm() {
         Sign in to your program
       </Button>
       <div className="rounded-lg border bg-muted/40 px-3 py-3 text-sm">
-        <p className="font-medium text-foreground">Demo employee</p>
+        <p className="font-medium text-foreground">Demo accounts</p>
         <p className="mt-1 text-muted-foreground">
-          User <span className="font-medium text-foreground">{DEMO_USER}</span>
-          {" · "}
-          ID # <span className="font-medium text-foreground">{DEMO_ID}</span>
+          Each account opens an employee profile for that program setup.
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mt-3"
-          onClick={fillDemo}
-        >
-          Use demo employee
-        </Button>
+        <ul className="mt-3 space-y-2">
+          {accounts.map((account) => (
+            <li
+              key={account.accountNumber}
+              className="flex flex-wrap items-center justify-between gap-2"
+            >
+              <div>
+                <p className="font-medium text-foreground">
+                  {account.accountNumber}
+                  <span className="ml-2 font-normal text-muted-foreground">
+                    {account.employer}
+                  </span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {account.employee.name} ·{" "}
+                  {enabledBenefitLabels(account).join(", ") || "No benefits on"}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fillDemo(account.accountNumber)}
+              >
+                Use account
+              </Button>
+            </li>
+          ))}
+        </ul>
       </div>
+      <p className="text-center text-sm">
+        <Link href="/designer" className="font-medium text-primary underline-offset-4 hover:underline">
+          Open program designer
+        </Link>
+      </p>
     </form>
   )
 }

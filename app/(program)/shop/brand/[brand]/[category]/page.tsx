@@ -3,7 +3,7 @@ import { ShopListing } from "@/components/shop-listing"
 import {
   brandNameFromSlug,
   categoryLabel,
-  isShopCategory,
+  isSubsidyCategory,
   productsForBrand,
 } from "@/lib/shop"
 
@@ -13,7 +13,7 @@ export default async function BrandShopPage({
   params: Promise<{ brand: string; category: string }>
 }) {
   const { brand: brandSlug, category } = await params
-  if (!isShopCategory(category)) notFound()
+  if (!isSubsidyCategory(category)) notFound()
   const brand = brandNameFromSlug(brandSlug, category)
   if (!brand) notFound()
   const name = categoryLabel[category]
@@ -25,7 +25,7 @@ export default async function BrandShopPage({
       description={`${brand} styles in the ${name.toLowerCase()} catalog.`}
       category={category}
       products={productsForBrand(brandSlug, category)}
-      showDepartment
+      showDepartment={category !== "wellness"}
     />
   )
 }

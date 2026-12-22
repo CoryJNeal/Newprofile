@@ -1,4 +1,8 @@
+"use client"
+
+import { BenefitNotice, eligibilityBadgeLabel } from "@/components/benefit-notice"
 import { ProductGrid } from "@/components/product-grid"
+import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
 import type { CategoryId, Product } from "@/lib/mock-data"
 
@@ -22,7 +26,12 @@ export function ShopListing({
   products: Product[]
   showDepartment?: boolean
   showAllotment?: boolean
+  subsidyScope?: boolean
 }) {
+  const { eligibility } = useProgram()
+  const info = eligibility[category]
+  const inProgram = info.inProgram
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -34,17 +43,24 @@ export function ShopListing({
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {description}
           </p>
-          {note ? (
+          {inProgram && note ? (
             <p className="mt-2 text-sm text-muted-foreground">{note}</p>
           ) : null}
+          <div className="mt-3">
+            <BenefitNotice category={category} />
+          </div>
         </div>
-        {badge ? <Badge>{badge}</Badge> : null}
+        {badge || !inProgram ? (
+          <Badge variant={inProgram ? "default" : "outline"}>
+            {inProgram ? badge : eligibilityBadgeLabel(info)}
+          </Badge>
+        ) : null}
       </div>
       <ProductGrid
         category={category}
         products={products}
         showDepartment={showDepartment}
-        showAllotment={showAllotment}
+        showAllotment={showAllotment && inProgram}
       />
     </div>
   )

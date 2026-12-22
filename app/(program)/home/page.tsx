@@ -1,10 +1,14 @@
+"use client"
+
 import { EligibilityStanding } from "@/components/eligibility-standing"
 import { LastOrders } from "@/components/last-orders"
 import { ModuleCard } from "@/components/module-card"
+import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
-import { employee } from "@/lib/mock-data"
 
 export default function HomePage() {
+  const { employee } = useProgram()
+
   return (
     <div className="space-y-8">
       <section className="rounded-xl border bg-background p-5 md:p-6">
@@ -23,7 +27,7 @@ export default function HomePage() {
           <div className="text-sm text-muted-foreground">
             ID {employee.id}
             <span className="mx-2">·</span>
-            Customer {employee.customerNumber}
+            Account {employee.customerNumber}
             <span className="mx-2">·</span>
             Loc {employee.locationNumber}
           </div>
@@ -45,9 +49,8 @@ export default function HomePage() {
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <ModuleCard category="eyewear" />
           <ModuleCard category="apparel" />
-          <div className="md:col-span-2">
-            <ModuleCard category="footwear" />
-          </div>
+          <ModuleCard category="footwear" />
+          <ModuleCard category="wellness" />
         </div>
       </section>
     </div>

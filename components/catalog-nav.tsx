@@ -3,8 +3,19 @@
 import { ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { catalogMenus, type CatalogColumn, type CatalogLink } from "@/lib/shop"
+import { useSession } from "@/components/session-provider"
+import {
+  buildCatalogMenus,
+  catalogMenus,
+  type CatalogColumn,
+  type CatalogLink,
+} from "@/lib/shop"
 import { cn } from "@/lib/utils"
+
+function useCatalogMenus() {
+  const { eligibility } = useSession()
+  return eligibility ? buildCatalogMenus(eligibility) : catalogMenus
+}
 
 function isCurrent(href: string, pathname: string, list: string | null) {
   const url = new URL(href, "https://catalog.local")
@@ -127,10 +138,11 @@ export function CatalogMenuButtons({
   onOpen: (id: string) => void
 }) {
   const pathname = usePathname()
+  const menus = useCatalogMenus()
 
   return (
     <>
-      {catalogMenus.map((menu) => {
+      {menus.map((menu) => {
         const active =
           pathname === menu.match || pathname.startsWith(`${menu.match}/`)
         const expanded = open === menu.id
@@ -186,7 +198,8 @@ export function CatalogMenuPanel({
 }) {
   const pathname = usePathname()
   const list = useSearchParams().get("list")
-  const menu = catalogMenus.find((item) => item.id === menuId)
+  const menus = useCatalogMenus()
+  const menu = menus.find((item) => item.id === menuId)
   if (!menu) return null
 
   return (
@@ -194,7 +207,14 @@ export function CatalogMenuPanel({
       id="catalog-panel"
       className="absolute inset-x-0 top-full z-50 hidden border-t bg-background shadow-lg lg:block"
     >
-      <div className="mx-auto grid max-h-[min(34rem,calc(100vh-4.5rem))] max-w-6xl grid-cols-3 gap-x-8 overflow-y-auto overscroll-contain px-8 py-8">
+      <div
+        className={cn(
+          "mx-auto grid max-h-[min(34rem,calc(100vh-4.5rem))] max-w-6xl gap-x-8 overflow-y-auto overscroll-contain px-8 py-8",
+          menu.columns.length > 3
+            ? "grid-cols-2 lg:grid-cols-4"
+            : "grid-cols-3"
+        )}
+      >
         {menu.columns.map((column, index) => (
           <div
             key={column.title}
@@ -216,10 +236,11 @@ export function CatalogMenuPanel({
 export function MobileCatalogNav({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname()
   const list = useSearchParams().get("list")
+  const menus = useCatalogMenus()
 
   return (
     <div className="flex flex-col">
-      {catalogMenus.map((menu) => (
+      {menus.map((menu) => (
         <details key={menu.id} className="group/menu border-b">
           <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
             {menu.label}

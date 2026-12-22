@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "PPE Program Home",
   description:
-    "Employee PPE program hub for eyewear, footwear, apparel, and uniforms.",
+    "Employee PPE program hub for eyewear, footwear, apparel, uniforms, and wellness.",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

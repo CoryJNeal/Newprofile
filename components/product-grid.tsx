@@ -2,12 +2,13 @@
 
 import * as React from "react"
 import { AddToCartButton } from "@/components/reorder-button"
+import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
 import {
   catalogFilters,
-  eligibility,
   money,
   productsFor,
+  PROGRAM_NOT_PROVIDED,
   type CategoryId,
   type Product,
 } from "@/lib/mock-data"
@@ -20,6 +21,7 @@ function ProductArt({ category }: { category: CategoryId }) {
     footwear: "bg-amber-100",
     apparel: "bg-teal-100",
     uniforms: "bg-zinc-200",
+    wellness: "bg-violet-100",
   }
   return <div className={cn("h-36 w-full rounded-md", tone[category])} />
 }
@@ -44,10 +46,11 @@ export function ProductGrid({
   showDepartment?: boolean
   showAllotment?: boolean
 }) {
+  const { eligibility } = useProgram()
   const filters = catalogFilters[category]
   const [active, setActive] = React.useState<string | null>(null)
   const info = eligibility[category]
-  const eligible = info.eligible
+  const eligible = info.inProgram && info.eligible
   const source = products ?? productsFor(category)
   const all = source.filter((p) => (recommendedOnly ? p.recommended : true))
   const items = active
@@ -147,9 +150,11 @@ export function ProductGrid({
                 product={product}
                 label={cta}
                 disabledHint={
-                  !eligible && info.kind === "subsidy"
-                    ? `Subsidy available ${info.nextEligibleDate}. You can still add at full price.`
-                    : undefined
+                  !info.inProgram
+                    ? `${PROGRAM_NOT_PROVIDED} You can still add at full price.`
+                    : !eligible && info.kind === "subsidy"
+                      ? `Subsidy available ${info.nextEligibleDate}. You can still add at full price.`
+                      : undefined
                 }
               />
             </div>

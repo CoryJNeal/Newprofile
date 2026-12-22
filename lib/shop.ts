@@ -3,16 +3,26 @@ import {
   money,
   products,
   type Department,
+  type Eligibility,
   type Product,
 } from "@/lib/mock-data"
 
 export const SHOP_CATEGORIES = ["footwear", "apparel", "eyewear"] as const
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number]
 
-export const categoryLabel: Record<ShopCategory, string> = {
+export const SUBSIDY_CATEGORIES = [
+  "footwear",
+  "apparel",
+  "eyewear",
+  "wellness",
+] as const
+export type SubsidyCategory = (typeof SUBSIDY_CATEGORIES)[number]
+
+export const categoryLabel: Record<SubsidyCategory, string> = {
   footwear: "Footwear",
   apparel: "Apparel",
   eyewear: "Eyewear",
+  wellness: "Wellness",
 }
 
 export const departmentLabel: Record<Department, string> = {
@@ -75,6 +85,10 @@ export function isShopCategory(value: string): value is ShopCategory {
   return (SHOP_CATEGORIES as readonly string[]).includes(value)
 }
 
+export function isSubsidyCategory(value: string): value is SubsidyCategory {
+  return (SUBSIDY_CATEGORIES as readonly string[]).includes(value)
+}
+
 export function isDepartment(value: string): value is Department {
   return value === "mens" || value === "womens"
 }
@@ -130,7 +144,7 @@ export function filterByList(
   )
 }
 
-export function subsidyProducts(category: ShopCategory) {
+export function subsidyProducts(category: SubsidyCategory) {
   const info = eligibility[category]
   const pool = products.filter((product) => product.category === category)
   if (info.kind === "subsidy") {
@@ -141,7 +155,7 @@ export function subsidyProducts(category: ShopCategory) {
   return pool.filter((product) => product.allotmentLine).sort(byPrice)
 }
 
-export function brandsFor(category: ShopCategory) {
+export function brandsFor(category: SubsidyCategory) {
   const names = new Set<string>()
   for (const product of products) {
     if (product.category === category && product.brand) names.add(product.brand)
@@ -149,11 +163,11 @@ export function brandsFor(category: ShopCategory) {
   return [...names].sort((a, b) => a.localeCompare(b))
 }
 
-export function brandNameFromSlug(slug: string, category: ShopCategory) {
+export function brandNameFromSlug(slug: string, category: SubsidyCategory) {
   return brandsFor(category).find((brand) => slugify(brand) === slug)
 }
 
-export function productsForBrand(slug: string, category: ShopCategory) {
+export function productsForBrand(slug: string, category: SubsidyCategory) {
   return products
     .filter(
       (product) =>
@@ -177,11 +191,11 @@ function departmentHref(
   return list ? `${base}?list=${list}` : base
 }
 
-function subsidyHref(category: ShopCategory) {
+function subsidyHref(category: SubsidyCategory) {
   return `/shop/subsidy/${category}`
 }
 
-function brandHref(brand: string, category: ShopCategory) {
+function brandHref(brand: string, category: SubsidyCategory) {
   return `/shop/brand/${slugify(brand)}/${category}`
 }
 
@@ -226,26 +240,41 @@ function departmentColumns(department: Department): CatalogColumn[] {
   ]
 }
 
-function subsidyColumns(): CatalogColumn[] {
-  return (["footwear", "eyewear", "apparel"] as const).map((category) => {
-    const info = eligibility[category]
-    const amount =
-      info.kind === "subsidy" ? money(info.subsidyAmount) : null
-    return {
-      title: categoryLabel[category],
-      subtitle: amount ? `${amount} remaining` : info.subsidyLabel,
-      links: [
-        {
-          href: subsidyHref(category),
-          label: `Shop ${categoryLabel[category].toLowerCase()}`,
-        },
-      ],
+function subsidyColumns(
+  programEligibility: Partial<Record<SubsidyCategory, Eligibility>> = eligibility
+): CatalogColumn[] {
+  return (["footwear", "eyewear", "apparel", "wellness"] as const).map(
+    (category) => {
+      const info = programEligibility[category] ?? eligibility[category]
+      const amount =
+        info.inProgram && info.kind === "subsidy"
+          ? money(info.subsidyAmount)
+          : null
+      return {
+        title: categoryLabel[category],
+        subtitle: !info.inProgram
+          ? "Not in program"
+          : amount
+            ? `${amount} remaining`
+            : info.subsidyLabel,
+        links: [
+          {
+            href: subsidyHref(category),
+            label: `Shop ${categoryLabel[category].toLowerCase()}`,
+          },
+        ],
+      }
     }
-  })
+  )
 }
 
 function brandColumns(): CatalogColumn[] {
-  const order: ShopCategory[] = ["footwear", "eyewear", "apparel"]
+  const order: SubsidyCategory[] = [
+    "footwear",
+    "eyewear",
+    "apparel",
+    "wellness",
+  ]
   return order.map((category) => ({
     title: categoryLabel[category],
     links: brandsFor(category).map((brand) => ({
@@ -255,7 +284,9 @@ function brandColumns(): CatalogColumn[] {
   }))
 }
 
-function buildCatalogMenus(): CatalogMenu[] {
+export function buildCatalogMenus(
+  programEligibility?: Partial<Record<SubsidyCategory, Eligibility>>
+): CatalogMenu[] {
   return [
     {
       id: "mens",
@@ -273,7 +304,7 @@ function buildCatalogMenus(): CatalogMenu[] {
       id: "subsidy",
       label: "Under subsidy",
       match: "/shop/subsidy",
-      columns: subsidyColumns(),
+      columns: subsidyColumns(programEligibility),
     },
     {
       id: "brands",
@@ -294,13 +325,15 @@ function productsForMenuHref(href: string) {
   if (parts[1] === "brand") {
     const brand = parts[2]
     const category = parts[3]
-    if (!brand || !category || !isShopCategory(category)) return []
+    if (!brand || !category || !isSubsidyCategory(category)) return []
     matched = productsForBrand(brand, category)
   } else {
     const category = parts[2]
-    if (!category || !isShopCategory(category)) return []
-    if (parts[1] === "subsidy") matched = subsidyProducts(category)
-    else if (isDepartment(parts[1])) {
+    if (!category) return []
+    if (parts[1] === "subsidy") {
+      if (!isSubsidyCategory(category)) return []
+      matched = subsidyProducts(category)
+    } else if (isShopCategory(category) && isDepartment(parts[1])) {
       const filtered = filterByList(
         productsInDepartment(parts[1], category),
         category,

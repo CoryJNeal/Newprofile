@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
 export function SiteHeader() {
   const pathname = usePathname()
   const router = useRouter()
-  const { session, signOut } = useSession()
+  const { employee, signOut } = useSession()
   const [open, setOpen] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [lastPath, setLastPath] = useState(pathname)
@@ -60,7 +60,7 @@ export function SiteHeader() {
                 PPE Program
               </span>
               <span className="hidden text-sm font-medium sm:block">
-                Northline Energy
+                {employee?.employer ?? "PPE Program"}
               </span>
             </span>
           </Link>
@@ -77,6 +77,17 @@ export function SiteHeader() {
             >
               Program Home
             </Link>
+            <Link
+              href="/designer"
+              className={cn(
+                "rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap",
+                pathname === "/designer"
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              )}
+            >
+              Designer
+            </Link>
             <CatalogMenuButtons open={open} onOpen={setOpen} />
           </nav>
 
@@ -84,7 +95,7 @@ export function SiteHeader() {
             <CartSheet />
             <div className="hidden items-center gap-2 sm:flex">
               <span className="max-w-[10rem] truncate text-sm text-muted-foreground">
-                {session?.name}
+                {employee?.name}
               </span>
               <Button variant="ghost" size="sm" onClick={onSignOut}>
                 Sign out
@@ -115,11 +126,18 @@ export function SiteHeader() {
                   >
                     Program Home
                   </Link>
+                  <Link
+                    href="/designer"
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+                  >
+                    Designer
+                  </Link>
                   <Suspense fallback={null}>
                     <MobileCatalogNav onNavigate={() => setMenuOpen(false)} />
                   </Suspense>
                   <div className="mt-4 border-t px-3 pt-4 text-sm">
-                    <p className="text-muted-foreground">{session?.name}</p>
+                    <p className="text-muted-foreground">{employee?.name}</p>
                     <Button
                       variant="outline"
                       size="sm"

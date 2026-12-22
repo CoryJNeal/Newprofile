@@ -6,6 +6,7 @@ import {
   faceScan,
   footScan,
   footwearRecommendations,
+  wellnessRecommendations,
 } from "@/lib/mock-data"
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -68,7 +69,13 @@ export function FaceScanPanel({ compact = false }: { compact?: boolean }) {
   )
 }
 
-export function FootScanPanel({ compact = false }: { compact?: boolean }) {
+export function FootScanPanel({
+  compact = false,
+  purpose = "footwear",
+}: {
+  compact?: boolean
+  purpose?: "footwear" | "wellness"
+}) {
   if (compact) {
     return (
       <section className="grid items-stretch gap-4 md:grid-cols-2">
@@ -124,9 +131,19 @@ export function FootScanPanel({ compact = false }: { compact?: boolean }) {
       <PressureHeatmap />
       <p className="text-sm text-muted-foreground">{footScan.hotspots}</p>
       <div>
-        <h4 className="text-sm font-medium">Recommended footwear</h4>
+        <h4 className="text-sm font-medium">
+          {purpose === "wellness"
+            ? "Recommended orthotics"
+            : "Recommended footwear"}
+        </h4>
         <div className="mt-2">
-          <Recs items={footwearRecommendations} />
+          <Recs
+            items={
+              purpose === "wellness"
+                ? wellnessRecommendations
+                : footwearRecommendations
+            }
+          />
         </div>
       </div>
     </section>

@@ -16,9 +16,9 @@ export default function UniformsPage() {
           Plant 4 uniform program
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          These are approved Uniform Desk styles placed on customer 482910 /
-          location 01427. Print jobs and PiD codes are locked. No scan is
-          required — order from remaining allotment.
+          These are approved Uniform Desk styles for this account. Print jobs
+          and PiD codes are locked. No scan is required — order from remaining
+          allotment.
         </p>
       </div>
       <EligibilityPanel category="uniforms" />

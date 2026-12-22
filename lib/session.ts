@@ -1,12 +1,12 @@
 import type { CartLine } from "@/lib/mock-data"
+import { isAccountNumber } from "@/lib/accounts"
 
 export const SESSION_KEY = "ppe-program-session"
 export const CART_KEY = "ppe-program-cart"
 export const CART_ITEMS_KEY = "ppe-program-cart-items"
 
 export type SessionRecord = {
-  name: string
-  id: string
+  accountNumber: string
 }
 
 export function readSession(): SessionRecord | null {
@@ -14,9 +14,7 @@ export function readSession(): SessionRecord | null {
   try {
     const raw = window.localStorage.getItem(SESSION_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as SessionRecord
-    if (!parsed?.name || !parsed?.id) return null
-    return parsed
+    return parseSession(raw)
   } catch {
     return null
   }
@@ -61,4 +59,20 @@ export function mergeCartLines(existing: CartLine[], incoming: CartLine[]) {
     }
   }
   return next
+}
+
+export function parseSession(raw: string): SessionRecord | null {
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as Partial<SessionRecord> & {
+      name?: string
+      id?: string
+    }
+    if (parsed?.accountNumber && isAccountNumber(parsed.accountNumber)) {
+      return { accountNumber: parsed.accountNumber }
+    }
+    return null
+  } catch {
+    return null
+  }
 }

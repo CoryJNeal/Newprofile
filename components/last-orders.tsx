@@ -2,17 +2,10 @@
 
 import { ReorderButton } from "@/components/reorder-button"
 import {
+  CATEGORY_IDS,
   categories,
   lastOrderFor,
-  type CategoryId,
 } from "@/lib/mock-data"
-
-const moduleOrder: CategoryId[] = [
-  "eyewear",
-  "footwear",
-  "apparel",
-  "uniforms",
-]
 
 export function LastOrders() {
   return (
@@ -22,7 +15,7 @@ export function LastOrders() {
         Select a last placed order to add those items to your cart.
       </p>
       <div className="mt-3 divide-y rounded-xl border bg-background">
-        {moduleOrder.map((id) => {
+        {CATEGORY_IDS.map((id) => {
           const last = lastOrderFor(id)
           const meta = categories.find((c) => c.id === id)
           if (!last || !meta) return null

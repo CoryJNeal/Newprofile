@@ -13,17 +13,21 @@ function useIsClient() {
 }
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const { session } = useSession()
+  const { session, account, signOut } = useSession()
   const router = useRouter()
   const isClient = useIsClient()
 
   React.useEffect(() => {
-    if (isClient && !session) {
+    if (!isClient) return
+    if (session && !account) {
+      signOut()
+    }
+    if (!session || !account) {
       router.replace("/")
     }
-  }, [isClient, session, router])
+  }, [isClient, session, account, signOut, router])
 
-  if (!isClient || !session) {
+  if (!isClient || !session || !account) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">
         Loading program…

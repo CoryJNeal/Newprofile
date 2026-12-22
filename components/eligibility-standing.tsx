@@ -1,22 +1,25 @@
+"use client"
+
 import Link from "next/link"
+import { eligibilityBadgeLabel } from "@/components/benefit-notice"
+import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
 import {
+  CATEGORY_IDS,
   categories,
-  eligibility,
   standingLine,
-  type CategoryId,
 } from "@/lib/mock-data"
 
-const order: CategoryId[] = ["eyewear", "footwear", "apparel", "uniforms"]
-
 export function EligibilityStanding() {
+  const { eligibility } = useProgram()
+
   return (
     <div className="mt-5">
       <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
         Standing eligibility
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {order.map((id) => {
+        {CATEGORY_IDS.map((id) => {
           const meta = categories.find((c) => c.id === id)
           const info = eligibility[id]
           if (!meta) return null
@@ -28,11 +31,19 @@ export function EligibilityStanding() {
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-medium">{meta.label}</p>
-                <Badge variant={info.eligible ? "default" : "destructive"}>
-                  {info.eligible ? "Eligible" : "Not eligible"}
+                <Badge
+                  variant={
+                    !info.inProgram
+                      ? "outline"
+                      : info.eligible
+                        ? "default"
+                        : "destructive"
+                  }
+                >
+                  {eligibilityBadgeLabel(info)}
                 </Badge>
               </div>
-              {info.kind === "allotment" && info.allotment ? (
+              {info.inProgram && info.kind === "allotment" && info.allotment ? (
                 <ul className="mt-2 space-y-0.5 text-sm text-muted-foreground">
                   {info.allotment.map((line) => (
                     <li key={line.label}>
@@ -42,12 +53,14 @@ export function EligibilityStanding() {
                 </ul>
               ) : (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {standingLine(id)}
+                  {standingLine(info)}
                 </p>
               )}
-              <p className="mt-1 text-xs text-muted-foreground">
-                Next cycle {info.nextEligibleDate}
-              </p>
+              {info.inProgram ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Next cycle {info.nextEligibleDate}
+                </p>
+              ) : null}
             </Link>
           )
         })}

@@ -32,13 +32,23 @@ export function getCartSnapshot() {
   return window.localStorage.getItem(CART_ITEMS_KEY) ?? "[]"
 }
 
+function clearStoredCart() {
+  window.localStorage.setItem(CART_ITEMS_KEY, "[]")
+  window.localStorage.setItem(CART_KEY, "0")
+}
+
 export function persistSession(record: SessionRecord) {
+  const previous = window.localStorage.getItem(SESSION_KEY)
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(record))
+  if (previous !== JSON.stringify(record)) {
+    clearStoredCart()
+  }
   emit()
 }
 
 export function persistSignOut() {
   window.localStorage.removeItem(SESSION_KEY)
+  clearStoredCart()
   emit()
 }
 
@@ -64,18 +74,8 @@ export function persistCartIncrement() {
 }
 
 export function persistClearCart() {
-  window.localStorage.setItem(CART_ITEMS_KEY, "[]")
-  window.localStorage.setItem(CART_KEY, "0")
+  clearStoredCart()
   emit()
 }
 
-export function parseSession(raw: string): SessionRecord | null {
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as SessionRecord
-    if (!parsed?.name || !parsed?.id) return null
-    return parsed
-  } catch {
-    return null
-  }
-}
+export { parseSession } from "@/lib/session"

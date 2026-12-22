@@ -1,7 +1,25 @@
 export const DEMO_USER = "Jordan Hale"
 export const DEMO_ID = "104829"
 
-export type CategoryId = "eyewear" | "footwear" | "apparel" | "uniforms"
+export type CategoryId =
+  | "eyewear"
+  | "footwear"
+  | "apparel"
+  | "uniforms"
+  | "wellness"
+
+export const CATEGORY_IDS: CategoryId[] = [
+  "eyewear",
+  "footwear",
+  "apparel",
+  "uniforms",
+  "wellness",
+]
+
+export function isCategoryId(value: string): value is CategoryId {
+  return (CATEGORY_IDS as string[]).includes(value)
+}
+
 export type ScanType = "face" | "foot" | "body"
 export type OrderStatus = "delivered" | "in_transit" | "processing"
 
@@ -24,6 +42,7 @@ export type AllotmentLine = {
 }
 
 export type Eligibility = {
+  inProgram: boolean
   eligible: boolean
   kind: "subsidy" | "allotment"
   subsidyAmount: number
@@ -32,6 +51,8 @@ export type Eligibility = {
   remaining?: string
   allotment?: AllotmentLine[]
 }
+
+export const PROGRAM_NOT_PROVIDED = "Your program does not provide this benefit."
 
 export type OrderItem = {
   name: string
@@ -170,10 +191,24 @@ export const categories: {
     recommendedHref: "/catalog/uniforms?view=recommended",
     description: "Approved Plant 4 program styles with Northline decoration.",
   },
+  {
+    id: "wellness",
+    label: "Wellness",
+    shortLabel: "Wellness",
+    catalogHref: "/catalog/wellness",
+    moduleHref: "/wellness",
+    recommendedHref: "/catalog/wellness?view=recommended",
+    scanResultsHref: "/scan-results/wellness",
+    scanHref: "/scan/foot?returnTo=/wellness",
+    scanType: "foot",
+    scanComplete: true,
+    description: "Orthotics and insoles matched to your foot scan.",
+  },
 ]
 
 export const eligibility: Record<CategoryId, Eligibility> = {
   eyewear: {
+    inProgram: true,
     eligible: true,
     kind: "subsidy",
     subsidyAmount: 150,
@@ -181,6 +216,7 @@ export const eligibility: Record<CategoryId, Eligibility> = {
     nextEligibleDate: "March 12, 2027",
   },
   footwear: {
+    inProgram: true,
     eligible: true,
     kind: "subsidy",
     subsidyAmount: 175,
@@ -188,6 +224,7 @@ export const eligibility: Record<CategoryId, Eligibility> = {
     nextEligibleDate: "January 8, 2027",
   },
   apparel: {
+    inProgram: true,
     eligible: true,
     kind: "allotment",
     subsidyAmount: 0,
@@ -201,6 +238,7 @@ export const eligibility: Record<CategoryId, Eligibility> = {
     ],
   },
   uniforms: {
+    inProgram: true,
     eligible: true,
     kind: "allotment",
     subsidyAmount: 0,
@@ -210,6 +248,14 @@ export const eligibility: Record<CategoryId, Eligibility> = {
     allotment: [
       { label: "Program pieces", allowed: 6, remaining: 3 },
     ],
+  },
+  wellness: {
+    inProgram: true,
+    eligible: true,
+    kind: "subsidy",
+    subsidyAmount: 125,
+    subsidyLabel: "$125 orthotics subsidy remaining",
+    nextEligibleDate: "April 4, 2027",
   },
 }
 
@@ -297,6 +343,24 @@ export const apparelRecommendations = [
     name: "Bulwark FR Work Shirt",
     styleNumber: "SLU6",
     why: "XL regular from chest/sleeve scan; counts toward 3 FR shirts.",
+  },
+]
+
+export const wellnessRecommendations = [
+  {
+    name: "Superfeet Work Cushion",
+    styleNumber: "SF-WORK",
+    why: "Low-arch support matched to the left medial underload.",
+  },
+  {
+    name: "PowerStep Pinnacle Work",
+    styleNumber: "PS-PINN",
+    why: "Firm heel cup for the 285 kPa left-heel peak.",
+  },
+  {
+    name: "Custom Plant 4 Orthotic",
+    styleNumber: "OR-SCAN",
+    why: "Scan-built pair for 10.5 EE last and wide industrial boots.",
   },
 ]
 
@@ -667,6 +731,63 @@ export const products: Product[] = [
     price: 18,
     requirements: ["Program style", "PiD PID-48295"],
     notes: "Front 4x4",
+  },
+  {
+    id: "wl-1",
+    category: "wellness",
+    name: "Superfeet Work Cushion",
+    styleNumber: "SF-WORK",
+    price: 54,
+    brand: "Superfeet",
+    requirements: ["Orthotic", "Insole", "Arch support"],
+    recommended: true,
+  },
+  {
+    id: "wl-2",
+    category: "wellness",
+    name: "PowerStep Pinnacle Work",
+    styleNumber: "PS-PINN",
+    price: 62,
+    brand: "PowerStep",
+    requirements: ["Orthotic", "Insole", "Arch support"],
+    recommended: true,
+  },
+  {
+    id: "wl-3",
+    category: "wellness",
+    name: "Custom Plant 4 Orthotic",
+    styleNumber: "OR-SCAN",
+    price: 125,
+    brand: "Program Lab",
+    requirements: ["Orthotic", "Scan-built"],
+    recommended: true,
+  },
+  {
+    id: "wl-4",
+    category: "wellness",
+    name: "Aetrex Lynco Work",
+    styleNumber: "L2300",
+    price: 48,
+    brand: "Aetrex",
+    requirements: ["Orthotic", "Insole"],
+  },
+  {
+    id: "wl-5",
+    category: "wellness",
+    name: "Spenco Polysorb Work",
+    styleNumber: "SP-POLY",
+    price: 28,
+    brand: "Spenco",
+    requirements: ["Insole"],
+  },
+  {
+    id: "wl-6",
+    category: "wellness",
+    name: "Currex WorkPro",
+    styleNumber: "CX-WP",
+    price: 59,
+    brand: "Currex",
+    requirements: ["Orthotic", "Arch support"],
   },
 
   {
@@ -1095,6 +1216,21 @@ export const orders: Order[] = [
       },
     ],
   },
+  {
+    id: "ORD-86210",
+    category: "wellness",
+    placedOn: "June 24, 2026",
+    status: "delivered",
+    items: [
+      {
+        name: "Superfeet Work Cushion",
+        styleNumber: "SF-WORK",
+        size: "10.5",
+        qty: 1,
+        price: 54,
+      },
+    ],
+  },
 ]
 
 export const catalogFilters: Record<CategoryId, string[]> = {
@@ -1102,6 +1238,7 @@ export const catalogFilters: Record<CategoryId, string[]> = {
   footwear: ["ASTM F2413", "EH", "Composite toe", "Steel toe"],
   apparel: ["FR HRC 2", "ANSI 107 Class 2", "NFPA 2112"],
   uniforms: ["Program style", "PiD PID-48291", "PiD PID-48292"],
+  wellness: ["Orthotic", "Insole", "Arch support", "Scan-built"],
 }
 
 export function getCategory(id: string) {
@@ -1140,8 +1277,8 @@ export function cartLinesFromOrder(order: Order): CartLine[] {
   }))
 }
 
-export function standingLine(category: CategoryId) {
-  const info = eligibility[category]
+export function standingLine(info: Eligibility) {
+  if (!info.inProgram) return PROGRAM_NOT_PROVIDED
   if (info.kind === "allotment" && info.allotment) {
     return info.allotment
       .map((line) => `${line.remaining} ${line.label}`)

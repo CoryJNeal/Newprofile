@@ -44,12 +44,19 @@ function isScanType(value: string): value is ScanType {
 
 export default async function ScanPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ type: string }>
+  searchParams: Promise<{ returnTo?: string }>
 }) {
   const { type } = await params
+  const { returnTo } = await searchParams
   if (!isScanType(type)) notFound()
   const scan = scans[type]
+  const backHref =
+    returnTo === "/wellness" || returnTo === "/footwear"
+      ? returnTo
+      : scan.backHref
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -60,7 +67,7 @@ export default async function ScanPage({
         <h1 className="text-2xl font-medium tracking-tight">{scan.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{scan.body}</p>
       </div>
-      <ScanCapture backHref={scan.backHref} steps={scan.steps} />
+      <ScanCapture backHref={backHref} steps={scan.steps} />
     </div>
   )
 }
