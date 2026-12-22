@@ -49,6 +49,7 @@ export default function HomePage() {
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <ModuleCard category="eyewear" />
           <ModuleCard category="apparel" />
+          <ModuleCard category="uniforms" />
           <ModuleCard category="footwear" />
           <ModuleCard category="wellness" />
         </div>

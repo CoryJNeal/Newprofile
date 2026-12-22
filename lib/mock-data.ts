@@ -20,7 +20,7 @@ export function isCategoryId(value: string): value is CategoryId {
   return (CATEGORY_IDS as string[]).includes(value)
 }
 
-export type ScanType = "face" | "foot" | "body"
+export type ScanType = "face" | "foot" | "body" | "pressure"
 export type OrderStatus = "delivered" | "in_transit" | "processing"
 
 export type Employee = {
@@ -137,10 +137,10 @@ export const categories: {
   catalogHref: string
   moduleHref: string
   recommendedHref: string
-  scanResultsHref?: string
-  scanHref?: string
-  scanType?: ScanType
-  scanComplete?: boolean
+  scanResultsHref: string
+  scanHref: string
+  scanType: ScanType
+  scanComplete: boolean
   description: string
 }[] = [
   {
@@ -167,7 +167,7 @@ export const categories: {
     scanHref: "/scan/foot",
     scanType: "foot",
     scanComplete: true,
-    description: "Safety boots matched to your scan, last, and site hazards.",
+    description: "Safety boots matched to your foot scan, last, and site hazards.",
   },
   {
     id: "apparel",
@@ -177,7 +177,7 @@ export const categories: {
     moduleHref: "/apparel",
     recommendedHref: "/catalog/apparel?view=recommended",
     scanResultsHref: "/scan-results/apparel",
-    scanHref: "/scan/body",
+    scanHref: "/scan/body?returnTo=/apparel",
     scanType: "body",
     scanComplete: true,
     description: "FR and hi-vis workwear sized from your body scan.",
@@ -189,7 +189,11 @@ export const categories: {
     catalogHref: "/catalog/uniforms",
     moduleHref: "/uniforms",
     recommendedHref: "/catalog/uniforms?view=recommended",
-    description: "Approved Plant 4 program styles with Northline decoration.",
+    scanResultsHref: "/scan-results/uniforms",
+    scanHref: "/scan/body?returnTo=/uniforms",
+    scanType: "body",
+    scanComplete: true,
+    description: "Approved program styles sized from your body scan.",
   },
   {
     id: "wellness",
@@ -199,10 +203,10 @@ export const categories: {
     moduleHref: "/wellness",
     recommendedHref: "/catalog/wellness?view=recommended",
     scanResultsHref: "/scan-results/wellness",
-    scanHref: "/scan/foot?returnTo=/wellness",
-    scanType: "foot",
+    scanHref: "/scan/pressure?returnTo=/wellness",
+    scanType: "pressure",
     scanComplete: true,
-    description: "Orthotics and insoles matched to your foot scan.",
+    description: "Orthotics and insoles matched to your pressure scan.",
   },
 ]
 
@@ -274,6 +278,12 @@ export const footScan = {
   right: { length: "276 mm", width: "E", arch: "Low" },
   recommendedLast: "Wide industrial last",
   recommendedSize: "10.5 EE",
+}
+
+export const pressureScan = {
+  scannedOn: "June 18, 2026",
+  left: { arch: "Low" },
+  right: { arch: "Low" },
   hotspots:
     "Elevated heel and first-ray pressure on the left (peak 285 kPa). Medial arch is underloaded. Right side is more even, with a moderate heel load of 188 kPa.",
   pressurePeaks: {
@@ -284,6 +294,20 @@ export const footScan = {
     rightForefootKpa: 155,
     unit: "kPa" as const,
   },
+}
+
+export const SCAN_LABELS: Record<ScanType, string> = {
+  face: "Face scan",
+  foot: "Foot scan",
+  pressure: "Pressure scan",
+  body: "Body scan",
+}
+
+export function scanCapturedOn(scanType: ScanType) {
+  if (scanType === "face") return faceScan.scannedOn
+  if (scanType === "foot") return footScan.scannedOn
+  if (scanType === "pressure") return pressureScan.scannedOn
+  return bodyScan.scannedOn
 }
 
 export const bodyScan = {

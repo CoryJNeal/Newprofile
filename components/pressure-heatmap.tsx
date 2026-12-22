@@ -1,4 +1,4 @@
-import { footScan } from "@/lib/mock-data"
+import { pressureScan } from "@/lib/mock-data"
 
 type Hotspot = { x: number; y: number; intensity: number; radius: number }
 
@@ -147,7 +147,7 @@ export function PressureHeatmap({
   compact?: boolean
   mapsOnly?: boolean
 }) {
-  const peaks = footScan.pressurePeaks
+  const peaks = pressureScan.pressurePeaks
   return (
     <div
       className={
@@ -161,8 +161,8 @@ export function PressureHeatmap({
           <h3 className="font-medium text-white">Plantar pressure heatmap</h3>
           {compact ? null : (
             <p className="text-sm text-zinc-400">
-              Foot scan {footScan.scannedOn}. Values in {peaks.unit}. Red is peak
-              load.
+              Pressure scan {pressureScan.scannedOn}. Values in {peaks.unit}. Red
+              is peak load.
             </p>
           )}
         </div>
@@ -185,7 +185,7 @@ export function PressureHeatmap({
           label={
             mapsOnly
               ? "Left"
-              : `Left · ${footScan.left.length} · ${footScan.left.width} · ${footScan.left.arch.toLowerCase()} arch`
+              : `Left · ${pressureScan.left.arch.toLowerCase()} arch`
           }
           hotspots={LEFT_HOTSPOTS}
         />
@@ -195,7 +195,7 @@ export function PressureHeatmap({
           label={
             mapsOnly
               ? "Right"
-              : `Right · ${footScan.right.length} · ${footScan.right.width} · ${footScan.right.arch.toLowerCase()} arch`
+              : `Right · ${pressureScan.right.arch.toLowerCase()} arch`
           }
           hotspots={RIGHT_HOTSPOTS}
         />
