@@ -9,11 +9,11 @@ This is a browser-only mock. There is no real authentication, scanner hardware, 
 ## What you can do
 
 1. **Account sign-in** — 6-digit account #. Demo accounts are listed on the sign-in card.
-2. **Program Home** — employee profile for that account, standing eligibility for every benefit area, last placed orders that add to cart, and category cards.
+2. **Program Home** — employee profile for that account, standing eligibility for every benefit area (employee eligibility and scan status), last placed orders that add to cart, and category cards.
 3. **Program designer** — `/designer` to create or edit account setups, toggle Eyewear / Footwear / Apparel / Uniforms / Wellness, and view the employee profile.
 4. **Last placed orders** — click **Add last order to cart** to drop that order into the cart drawer.
 5. **See recommended options** — scan-matched styles for that category.
-6. **See scan results** — footwear and wellness use the foot scan, including a plantar pressure heatmap.
+6. **See scan results** — face scan for eyewear, foot scan for footwear, pressure scan for wellness orthotics, and body scan for apparel and uniforms.
 7. **Apparel allotment** — 2 FR pants, 1 FR jacket, and 3 FR shirts this cycle (not a dollar subsidy).
 
 ## Demo accounts

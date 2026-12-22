@@ -6,7 +6,9 @@ import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
 import {
   CATEGORY_IDS,
+  SCAN_LABELS,
   categories,
+  scanCapturedOn,
   standingLine,
 } from "@/lib/mock-data"
 
@@ -61,6 +63,24 @@ export function EligibilityStanding() {
                   Next cycle {info.nextEligibleDate}
                 </p>
               ) : null}
+              <p className="mt-2 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">
+                  Employee eligibility:
+                </span>{" "}
+                {!info.inProgram
+                  ? "Not in program"
+                  : info.eligible
+                    ? "Eligible"
+                    : "Not eligible"}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">
+                  {SCAN_LABELS[meta.scanType]}:
+                </span>{" "}
+                {meta.scanComplete
+                  ? `Complete · ${scanCapturedOn(meta.scanType)}`
+                  : "Needed"}
+              </p>
             </Link>
           )
         })}

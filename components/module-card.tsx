@@ -6,32 +6,30 @@ import {
   BodyScanPanel,
   FaceScanPanel,
   FootScanPanel,
+  PressureScanPanel,
 } from "@/components/scan-metrics"
 import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { getCategory, type CategoryId } from "@/lib/mock-data"
+import { SCAN_LABELS, getCategory, type CategoryId } from "@/lib/mock-data"
 
 export function ModuleCard({ category }: { category: CategoryId }) {
   const { eligibility } = useProgram()
   const meta = getCategory(category)
   if (!meta) return null
 
-  const scanned = Boolean(meta.scanComplete)
-  const canScan = Boolean(meta.scanHref)
+  const scanned = meta.scanComplete
   const info = eligibility[category]
 
   return (
     <article className="flex h-full flex-col rounded-xl border bg-background p-5">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-lg font-medium">{meta.label}</h3>
-        {canScan ? (
-          <Badge variant={scanned ? "secondary" : "outline"}>
-            {scanned ? "Scan complete" : "Scan needed"}
-          </Badge>
-        ) : (
-          <Badge variant="outline">No scan required</Badge>
-        )}
+        <Badge variant={scanned ? "secondary" : "outline"}>
+          {scanned
+            ? `${SCAN_LABELS[meta.scanType]} complete`
+            : `${SCAN_LABELS[meta.scanType]} needed`}
+        </Badge>
       </div>
 
       {!info.inProgram ? (
@@ -42,31 +40,33 @@ export function ModuleCard({ category }: { category: CategoryId }) {
 
       <div className="mt-4 flex-1">
         {category === "eyewear" && scanned ? <FaceScanPanel compact /> : null}
-        {(category === "footwear" || category === "wellness") && scanned ? (
-          <FootScanPanel compact />
+        {category === "footwear" && scanned ? <FootScanPanel compact /> : null}
+        {category === "wellness" && scanned ? (
+          <PressureScanPanel compact />
         ) : null}
-        {category === "apparel" && scanned ? <BodyScanPanel compact /> : null}
-        {canScan && !scanned ? (
+        {(category === "apparel" || category === "uniforms") && scanned ? (
+          <BodyScanPanel compact />
+        ) : null}
+        {!scanned ? (
           <p className="text-sm text-muted-foreground">
-            No {meta.scanType} scan is on file yet. Start a scan to size
-            recommendations.
+            No {SCAN_LABELS[meta.scanType].toLowerCase()} is on file yet. Start a
+            scan to size recommendations.
           </p>
         ) : null}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
-          {meta.scanHref && !scanned ? (
+          {!scanned ? (
             <Link href={meta.scanHref} className={buttonVariants({ size: "sm" })}>
               Start scan
             </Link>
-          ) : null}
-          {meta.scanHref && scanned ? (
+          ) : (
             <Link href={meta.scanHref} className={buttonVariants({ size: "sm" })}>
               Rescan
             </Link>
-          ) : null}
-          {meta.scanResultsHref && scanned ? (
+          )}
+          {scanned ? (
             <Link
               href={meta.scanResultsHref}
               className={buttonVariants({ variant: "outline", size: "sm" })}

@@ -19,9 +19,19 @@ const scans: Record<
   foot: {
     title: "Foot scanner",
     backHref: "/footwear",
-    body: "Stand evenly on the scan plate. The mock captures length, width, arch, and plantar pressure for safety-boot last matching.",
+    body: "Stand evenly on the scan plate. The mock captures length, width, arch, and last for safety-boot matching.",
     steps: [
       "Remove socks and insoles",
+      "Stand with equal weight on both feet",
+      "Hold still until length and width are captured",
+    ],
+  },
+  pressure: {
+    title: "Pressure scanner",
+    backHref: "/wellness",
+    body: "Stand on the pressure plate. The mock captures plantar load and arch underload for orthotic and insole matching.",
+    steps: [
+      "Remove shoes and orthotics",
       "Stand with equal weight on both feet",
       "Hold still for the pressure pass",
     ],
@@ -29,7 +39,7 @@ const scans: Record<
   body: {
     title: "Body scanner",
     backHref: "/apparel",
-    body: "Stand in the frame in a base layer. The scan estimates chest, waist, inseam, and sleeve for FR and hi-vis sizing.",
+    body: "Stand in the frame in a base layer. The scan estimates chest, waist, inseam, and sleeve for apparel and uniform sizing.",
     steps: [
       "Wear a fitted shirt",
       "Stand with arms slightly out",
@@ -38,8 +48,21 @@ const scans: Record<
   },
 }
 
+const RETURN_PATHS = new Set([
+  "/eyewear",
+  "/footwear",
+  "/apparel",
+  "/uniforms",
+  "/wellness",
+])
+
 function isScanType(value: string): value is ScanType {
-  return value === "face" || value === "foot" || value === "body"
+  return (
+    value === "face" ||
+    value === "foot" ||
+    value === "body" ||
+    value === "pressure"
+  )
 }
 
 export default async function ScanPage({
@@ -54,9 +77,7 @@ export default async function ScanPage({
   if (!isScanType(type)) notFound()
   const scan = scans[type]
   const backHref =
-    returnTo === "/wellness" || returnTo === "/footwear"
-      ? returnTo
-      : scan.backHref
+    returnTo && RETURN_PATHS.has(returnTo) ? returnTo : scan.backHref
 
   return (
     <div className="mx-auto max-w-xl space-y-6">

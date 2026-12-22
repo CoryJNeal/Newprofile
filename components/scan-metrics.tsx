@@ -6,6 +6,7 @@ import {
   faceScan,
   footScan,
   footwearRecommendations,
+  pressureScan,
   wellnessRecommendations,
 } from "@/lib/mock-data"
 
@@ -69,52 +70,27 @@ export function FaceScanPanel({ compact = false }: { compact?: boolean }) {
   )
 }
 
-export function FootScanPanel({
-  compact = false,
-  purpose = "footwear",
-}: {
-  compact?: boolean
-  purpose?: "footwear" | "wellness"
-}) {
+export function FootScanPanel({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
-      <section className="grid items-stretch gap-4 md:grid-cols-2">
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Captured {footScan.scannedOn}. Recommended size{" "}
-            {footScan.recommendedSize} on a{" "}
-            {footScan.recommendedLast.toLowerCase()}.
-          </p>
-          <dl className="grid grid-cols-2 gap-2">
-            <Metric label="Recommended size" value={footScan.recommendedSize} />
-            <Metric label="Last" value={footScan.recommendedLast} />
-            <Metric
-              label="Left"
-              value={`${footScan.left.length} · ${footScan.left.width} · ${footScan.left.arch.toLowerCase()} arch`}
-            />
-            <Metric
-              label="Right"
-              value={`${footScan.right.length} · ${footScan.right.width} · ${footScan.right.arch.toLowerCase()} arch`}
-            />
-            <Metric
-              label="Left heel"
-              value={`${footScan.pressurePeaks.leftHeelKpa} kPa`}
-            />
-            <Metric
-              label="Left forefoot"
-              value={`${footScan.pressurePeaks.leftForefootKpa} kPa`}
-            />
-            <Metric
-              label="Right heel"
-              value={`${footScan.pressurePeaks.rightHeelKpa} kPa`}
-            />
-            <Metric
-              label="Right forefoot"
-              value={`${footScan.pressurePeaks.rightForefootKpa} kPa`}
-            />
-          </dl>
-        </div>
-        <PressureHeatmap compact mapsOnly />
+      <section className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          Captured {footScan.scannedOn}. Recommended size{" "}
+          {footScan.recommendedSize} on a{" "}
+          {footScan.recommendedLast.toLowerCase()}.
+        </p>
+        <dl className="grid grid-cols-2 gap-2">
+          <Metric label="Recommended size" value={footScan.recommendedSize} />
+          <Metric label="Last" value={footScan.recommendedLast} />
+          <Metric
+            label="Left"
+            value={`${footScan.left.length} · ${footScan.left.width} · ${footScan.left.arch.toLowerCase()} arch`}
+          />
+          <Metric
+            label="Right"
+            value={`${footScan.right.length} · ${footScan.right.width} · ${footScan.right.arch.toLowerCase()} arch`}
+          />
+        </dl>
       </section>
     )
   }
@@ -128,22 +104,77 @@ export function FootScanPanel({
           on a {footScan.recommendedLast.toLowerCase()}.
         </p>
       </div>
-      <PressureHeatmap />
-      <p className="text-sm text-muted-foreground">{footScan.hotspots}</p>
+      <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <Metric label="Recommended size" value={footScan.recommendedSize} />
+        <Metric label="Last" value={footScan.recommendedLast} />
+        <Metric
+          label="Left"
+          value={`${footScan.left.length} · ${footScan.left.width} · ${footScan.left.arch.toLowerCase()} arch`}
+        />
+        <Metric
+          label="Right"
+          value={`${footScan.right.length} · ${footScan.right.width} · ${footScan.right.arch.toLowerCase()} arch`}
+        />
+      </dl>
       <div>
-        <h4 className="text-sm font-medium">
-          {purpose === "wellness"
-            ? "Recommended orthotics"
-            : "Recommended footwear"}
-        </h4>
+        <h4 className="text-sm font-medium">Recommended footwear</h4>
         <div className="mt-2">
-          <Recs
-            items={
-              purpose === "wellness"
-                ? wellnessRecommendations
-                : footwearRecommendations
-            }
-          />
+          <Recs items={footwearRecommendations} />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function PressureScanPanel({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <section className="grid items-stretch gap-4 md:grid-cols-2">
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Captured {pressureScan.scannedOn}. Peak left heel{" "}
+            {pressureScan.pressurePeaks.leftHeelKpa} kPa. Medial arch is
+            underloaded.
+          </p>
+          <dl className="grid grid-cols-2 gap-2">
+            <Metric
+              label="Left heel"
+              value={`${pressureScan.pressurePeaks.leftHeelKpa} kPa`}
+            />
+            <Metric
+              label="Left forefoot"
+              value={`${pressureScan.pressurePeaks.leftForefootKpa} kPa`}
+            />
+            <Metric
+              label="Right heel"
+              value={`${pressureScan.pressurePeaks.rightHeelKpa} kPa`}
+            />
+            <Metric
+              label="Right forefoot"
+              value={`${pressureScan.pressurePeaks.rightForefootKpa} kPa`}
+            />
+          </dl>
+        </div>
+        <PressureHeatmap compact mapsOnly />
+      </section>
+    )
+  }
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <h3 className="font-medium">Pressure scan</h3>
+        <p className="text-sm text-muted-foreground">
+          Captured {pressureScan.scannedOn}. Used to size orthotics and insoles
+          from plantar load and arch support.
+        </p>
+      </div>
+      <PressureHeatmap />
+      <p className="text-sm text-muted-foreground">{pressureScan.hotspots}</p>
+      <div>
+        <h4 className="text-sm font-medium">Recommended orthotics</h4>
+        <div className="mt-2">
+          <Recs items={wellnessRecommendations} />
         </div>
       </div>
     </section>

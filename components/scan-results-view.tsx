@@ -6,14 +6,17 @@ import {
   BodyScanPanel,
   FaceScanPanel,
   FootScanPanel,
+  PressureScanPanel,
 } from "@/components/scan-metrics"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
-import { getCategory, type CategoryId } from "@/lib/mock-data"
+import { SCAN_LABELS, getCategory, type CategoryId } from "@/lib/mock-data"
 
 export function ScanResultsView({ category }: { category: CategoryId }) {
   const meta = getCategory(category)
   if (!meta?.scanResultsHref) return null
+
+  const scanName = SCAN_LABELS[meta.scanType]
 
   return (
     <div className="space-y-6">
@@ -23,17 +26,21 @@ export function ScanResultsView({ category }: { category: CategoryId }) {
             Scan results
           </p>
           <h1 className="text-2xl font-medium tracking-tight">
-            {meta.label} scan
+            {meta.label} {scanName.toLowerCase()}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {category === "footwear"
-              ? "Footwear scanning is complete. Review the plantar pressure heatmap, then open recommended boots matched to this last."
+              ? "Foot scan length, width, and last are on file. Open recommended boots matched to this last."
               : category === "wellness"
-                ? "The same foot scan sizes orthotics and insoles. Review arch and pressure, then open recommended wellness styles."
-                : `Your ${meta.scanType} scan is on file and is used to size ${meta.label.toLowerCase()} recommendations.`}
+                ? "Pressure scan plantar load and arch support are on file. Open recommended orthotics and insoles."
+                : category === "uniforms"
+                  ? "Body scan measurements size program uniform styles."
+                  : `Your ${scanName.toLowerCase()} is on file and is used to size ${meta.label.toLowerCase()} recommendations.`}
           </p>
         </div>
-        <Badge variant="secondary">Scan complete</Badge>
+        <Badge variant="secondary">
+          {meta.scanComplete ? `${scanName} complete` : `${scanName} needed`}
+        </Badge>
       </div>
       <BenefitNotice category={category} />
       <div className="flex flex-wrap gap-2">
@@ -49,19 +56,19 @@ export function ScanResultsView({ category }: { category: CategoryId }) {
         >
           Shop full catalog
         </Link>
-        {meta.scanHref ? (
-          <Link
-            href={meta.scanHref}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            Rescan
-          </Link>
-        ) : null}
+        <Link
+          href={meta.scanHref}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
+          Rescan
+        </Link>
       </div>
       {category === "footwear" ? <FootScanPanel /> : null}
-      {category === "wellness" ? <FootScanPanel purpose="wellness" /> : null}
+      {category === "wellness" ? <PressureScanPanel /> : null}
       {category === "eyewear" ? <FaceScanPanel /> : null}
-      {category === "apparel" ? <BodyScanPanel /> : null}
+      {category === "apparel" || category === "uniforms" ? (
+        <BodyScanPanel />
+      ) : null}
     </div>
   )
 }

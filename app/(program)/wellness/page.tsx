@@ -2,7 +2,7 @@ import { CatalogSwitcher } from "@/components/catalog-switcher"
 import { EligibilityPanel } from "@/components/eligibility-panel"
 import { ModuleActions } from "@/components/module-actions"
 import { OrderList } from "@/components/order-list"
-import { FootScanPanel } from "@/components/scan-metrics"
+import { PressureScanPanel } from "@/components/scan-metrics"
 import { ordersFor } from "@/lib/mock-data"
 
 export default function WellnessPage() {
@@ -16,14 +16,13 @@ export default function WellnessPage() {
           Orthotics and wellness
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Wellness is tied to orthotics. Foot scan length, width, arch, and
-          plantar pressure size insoles and custom orthotics for your safety
-          footwear.
+          Wellness is tied to orthotics. The pressure scan captures plantar load
+          and arch support for insoles and custom orthotics.
         </p>
       </div>
       <EligibilityPanel category="wellness" />
       <ModuleActions category="wellness" />
-      <FootScanPanel purpose="wellness" />
+      <PressureScanPanel />
       <OrderList orders={ordersFor("wellness")} />
       <CatalogSwitcher current="wellness" />
     </div>

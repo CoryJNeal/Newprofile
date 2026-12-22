@@ -3,11 +3,18 @@
 import { BenefitNotice, eligibilityBadgeLabel } from "@/components/benefit-notice"
 import { useProgram } from "@/components/session-provider"
 import { Badge } from "@/components/ui/badge"
-import { money, type CategoryId } from "@/lib/mock-data"
+import {
+  SCAN_LABELS,
+  getCategory,
+  money,
+  scanCapturedOn,
+  type CategoryId,
+} from "@/lib/mock-data"
 
 export function EligibilityPanel({ category }: { category: CategoryId }) {
   const { employee, eligibility } = useProgram()
   const info = eligibility[category]
+  const meta = getCategory(category)
   const isAllotment = info.inProgram && info.kind === "allotment"
 
   return (
@@ -95,6 +102,30 @@ export function EligibilityPanel({ category }: { category: CategoryId }) {
           Your {category} benefit renews on {info.nextEligibleDate}. You can
           still browse the catalog and complete a scan.
         </p>
+      ) : null}
+      {meta ? (
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <dt className="text-xs text-muted-foreground">Employee eligibility</dt>
+            <dd className="text-sm font-medium">
+              {info.inProgram
+                ? info.eligible
+                  ? "Eligible"
+                  : `Not eligible until ${info.nextEligibleDate}`
+                : "Not in program"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">
+              {SCAN_LABELS[meta.scanType]}
+            </dt>
+            <dd className="text-sm font-medium">
+              {meta.scanComplete
+                ? `Complete · ${scanCapturedOn(meta.scanType)}`
+                : "Scan needed"}
+            </dd>
+          </div>
+        </dl>
       ) : null}
       <ul className="mt-4 flex flex-wrap gap-1.5">
         {employee.roleRequirements.map((req) => (
